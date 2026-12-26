@@ -30,10 +30,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -41,7 +41,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Run CAD & PDF unit tests
-        run: npx tsx --test src/cad/cadEngine.test.ts
+        run: node --import tsx --test src/cad/cadEngine.test.ts
 
       - name: TypeScript typecheck
         run: npm run lint
@@ -70,7 +70,7 @@ jobs:
           Get-ChildItem "windows-artifacts"
 
       - name: Upload Windows EXE Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Ghalebsaz-Hoshmand-Windows-x64
           path: windows-artifacts/*
