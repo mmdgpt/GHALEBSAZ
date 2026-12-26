@@ -1,0 +1,112 @@
+name: Build Windows Desktop (.exe)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'ساخت Release و پیوست فایل‌های EXE به صفحه Releases گیت‌هاب'
+        required: false
+        default: true
+        type: boolean
+      release_tag:
+        description: 'نام تگ نسخه (مثلاً v1.0.0 — فقط در صورت فعال بودن ساخت Release)'
+        required: false
+        default: 'v1.0.0'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows x64 Installer & Portable EXE
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install web application dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run CAD & PDF unit tests
+        run: npx tsx --test src/cad/cadEngine.test.ts
+
+      - name: TypeScript typecheck
+        run: npm run lint
+
+      - name: Build production web bundle for Electron (relative paths + offline HTML)
+        run: npm run build:desktop-web
+
+      - name: Install Electron & electron-builder
+        working-directory: electron
+        run: npm install --no-audit --no-fund
+
+      - name: Package Windows Installer (NSIS Setup .exe) & Portable (.exe)
+        working-directory: electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run build:win
+
+      - name: Collect build artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path windows-artifacts | Out-Null
+          Copy-Item "electron/release/*.exe" "windows-artifacts/" -Force
+          if (Test-Path "public/ghalebsaz-offline.html") {
+            Copy-Item "public/ghalebsaz-offline.html" "windows-artifacts/" -Force
+          }
+          Get-ChildItem "windows-artifacts"
+
+      - name: Upload Windows EXE Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ghalebsaz-Hoshmand-Windows-x64
+          path: windows-artifacts/*
+          retention-days: 90
+
+      - name: Publish GitHub Release (on tag push or manual release)
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_release == true)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = if ("${{ github.ref }}".StartsWith("refs/tags/")) {
+            "${{ github.ref_name }}"
+          } else {
+            if ("${{ inputs.release_tag }}".Trim() -ne "") { "${{ inputs.release_tag }}".Trim() } else { "v1.0.0" }
+          }
+
+          $notes = @(
+            "## قالب‌ساز هوشمند — نسخه دسکتاپ ویندوز ($tag)",
+            "",
+            "فایل‌های آماده اجرای ویندوز (۶۴ بیتی):",
+            "- **Setup.exe**: فایل نصبی کامل ویندوز (ساخت میانبر روی دسکتاپ و منوی Start)",
+            "- **Portable.exe**: نسخه پرتابل بدون نیاز به نصب (اجرای مستقیم)",
+            "- **ghalebsaz-offline.html**: نسخه تحت مرورگر کاملاً آفلاین",
+            "",
+            "### امکانات کلیدی",
+            "- طراحی قالب‌های استاندارد **دو درب دارویی (ECMA A20.20)**، **ته قفلی (ECMA A21.20)** و **لاک باتم (ECMA A60.20)**",
+            "- چیدمان هوشمند چرخشی (۱۸۰° و ترکیبی ۰°/۹۰°) روی ۲۳ سایز استاندارد مقوا",
+            "- محاسبه مجزای حاشیه و لب‌گیر (روی عرض یا طول) برای هر شیت بعد از برش",
+            "- انتقال هوشمند لب‌چسب به سمت بیرون قالب",
+            "- خروجی برداری **PDF** (مقیاس ۱:۱ میلی‌متر همراه با نام وجه‌ها و اندازه‌گذاری) و **SVG**"
+          ) -join "`n"
+
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag windows-artifacts/* --clobber
+          } else {
+            gh release create $tag windows-artifacts/* --title "قالب‌ساز هوشمند $tag (Windows x64)" --notes $notes
+          }

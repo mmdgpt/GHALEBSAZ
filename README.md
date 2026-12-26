@@ -1,11 +1,32 @@
-<div align="center">
+# قالب‌ساز هوشمند — نرم‌افزار طراحی قالب جعبه و چیدمان مقوا
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+طراحی دقیق قالب‌های بسته‌بندی استاندارد **دو درب دارویی (ECMA A20.20)**، **ته قفلی (ECMA A21.20)** و **لاک باتم (ECMA A60.20)**، بهینه‌سازی چیدمان شیت بعد از برش با چرخش ۱۸۰° و ۹۰° روی ۲۳ سایز استاندارد مقوا، و خروجی برداری **PDF** (با نام وجه‌ها و اندازه‌گذاری ۱:۱ میلی‌متر) و **SVG**.
 
-  <h1>Built with AI Studio</h2>
+---
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## ساخت خودکار نسخه ویندوز (.exe) در GitHub
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+این مخزن به ورک‌فلو خودکار **GitHub Actions** مجهز است (`.github/workflows/build-windows.yml`) و به محض ارسال کد به GitHub، نسخه کامل ویندوز ۶۴ بیتی را در دو فرمت می‌سازد:
 
-</div>
+1. **`Ghalebsaz-Hoshmand-Setup-1.0.0-x64.exe`** — فایل نصبی کامل ویندوز (همراه با آیکون دسکتاپ و منوی Start)
+2. **`Ghalebsaz-Hoshmand-Portable-1.0.0-x64.exe`** — نسخه پرتابل بدون نیاز به نصب (اجرای مستقیم روی هر ویندوز ۱۰/۱۱)
+
+### مراحل ساخت و دانلود فایل EXE در GitHub:
+1. پروژه را به مخزن GitHub خود Push کنید.
+2. وارد تب **Actions** در صفحه مخزن GitHub شوید و روی ورک‌فلو **`Build Windows Desktop (.exe)`** کلیک کنید.
+3. پس از پایان بیلد (حدود ۲ تا ۳ دقیقه):
+   - از بخش **Artifacts** در پایین صفحه بیلد، فایل فشرده `Ghalebsaz-Hoshmand-Windows-x64` را دانلود کنید.
+   - یا با زدن دکمه **Run workflow** (و فعال گذاشتن گزینه ساخت Release) فایل‌های `.exe` به‌صورت مستقیم در بخش **Releases** مخزن منتشر می‌شوند.
+
+---
+
+## ساخت محلی نسخه ویندوز روی سیستم شخصی (اختیاری)
+
+در صورت نصب بودن **Node.js 20+** روی ویندوز:
+
+```bash
+npm install
+npm run build:win
+```
+
+فایل‌های `.exe` خروجی در پوشه `electron/release/` ایجاد می‌شوند.

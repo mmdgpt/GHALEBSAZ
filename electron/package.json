@@ -1,0 +1,64 @@
+{
+  "name": "ghalebsaz-hoshmand-desktop",
+  "productName": "قالب‌ساز هوشمند",
+  "version": "1.0.0",
+  "description": "نرم‌افزار تخصصی طراحی قالب جعبه (دو درب دارویی، ته قفلی، لاک باتم) و چیدمان بهینه مقوا — نسخه دسکتاپ ویندوز",
+  "author": "Ghalebsaz Smart Packaging CAD",
+  "license": "Apache-2.0",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.ghalebsaz.hoshmand.cad",
+    "productName": "Ghalebsaz Hoshmand",
+    "copyright": "Copyright © 2026 Ghalebsaz Smart Packaging CAD",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "assets/icon.ico",
+      "assets/icon.png",
+      "app-dist/**/*"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "${productName}-${version}-${arch}-${target}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "قالب‌ساز هوشمند",
+      "uninstallDisplayName": "قالب‌ساز هوشمند — طراحی قالب جعبه",
+      "artifactName": "Ghalebsaz-Hoshmand-Setup-${version}-x64.${ext}"
+    },
+    "portable": {
+      "artifactName": "Ghalebsaz-Hoshmand-Portable-${version}-x64.${ext}"
+    }
+  }
+}
